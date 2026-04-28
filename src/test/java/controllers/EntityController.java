@@ -23,11 +23,11 @@ public class EntityController {
 
     private final RequestSpecification baseSpec;
 
-    private static final String CREATE_PATH   = "/api/create";
-    private static final String DELETE_PATH   = "/api/delete/{id}";
-    private static final String GET_PATH      = "/api/get/{id}";
-    private static final String GET_ALL_PATH  = "/api/getAll";
-    private static final String PATCH_PATH    = "/api/patch/{id}";
+    private static final String CREATE_PATH   = "create";
+    private static final String DELETE_PATH   = "delete/{id}";
+    private static final String GET_PATH      = "get/{id}";
+    private static final String GET_ALL_PATH  = "getAll";
+    private static final String PATCH_PATH    = "patch/{id}";
 
     public EntityController() {
         baseSpec  = given()

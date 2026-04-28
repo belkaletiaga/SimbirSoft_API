@@ -14,8 +14,10 @@ import testdata.TestData;
 
 import java.util.List;
 
+import static org.hamcrest.Matchers.*;
 import static testdata.TestData.DEFAULT_ENTITY;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 @Epic("API тесты")
 public class EntityTest extends BaseTest {
@@ -30,18 +32,11 @@ public class EntityTest extends BaseTest {
         Response response = entityController.createEntity(DEFAULT_ENTITY);
         String id = response.then()
                 .statusCode(200)
+                .body(not(emptyOrNullString()))
+                .body(matchesRegex("\\d+"))
                 .extract().asString();
 
         log.info("Создана сущность с id={}", id);
-
-        assertThat(id)
-                .as("ID должен быть непустой строкой")
-                .isNotNull()
-                .isNotBlank();
-        assertThat(id)
-                .isNotNull()
-                .isNotEmpty()
-                .matches("\\d+");
     }
 
     @Test
@@ -50,7 +45,8 @@ public class EntityTest extends BaseTest {
     @Tags({@Tag("Positive"), @Tag("api")})
     void getEntityTest() {
         String id = entityController.createEntity(DEFAULT_ENTITY)
-                .then().statusCode(200)
+                .then()
+                .statusCode(200)
                 .extract().asString();
 
         log.info("Запрашиваем сущность id={}", id);
@@ -59,15 +55,17 @@ public class EntityTest extends BaseTest {
                 .then().statusCode(200)
                 .extract().as(EntityResponse.class);
 
-        assertThat(getResponse.getId()).isEqualTo(Integer.valueOf(id));
-        assertThat(getResponse.getTitle()).isEqualTo(DEFAULT_ENTITY.getTitle());
-        assertThat(getResponse.getVerified()).isEqualTo(DEFAULT_ENTITY.isVerified());
-        assertThat(getResponse.getImportantNumbers())
-                .containsExactlyInAnyOrderElementsOf(DEFAULT_ENTITY.getImportantNumbers());
-        assertThat(getResponse.getAddition().getAdditionalInfo())
-                .isEqualTo(DEFAULT_ENTITY.getAddition().getAdditionalInfo());
-        assertThat(getResponse.getAddition().getAdditionalNumber())
-                .isEqualTo(DEFAULT_ENTITY.getAddition().getAdditionalNumber());
+        assertSoftly(soft -> {
+            soft.assertThat(getResponse.getId()).isEqualTo(Integer.valueOf(id));
+            soft.assertThat(getResponse.getTitle()).isEqualTo(DEFAULT_ENTITY.getTitle());
+            soft.assertThat(getResponse.getVerified()).isEqualTo(DEFAULT_ENTITY.isVerified());
+            soft.assertThat(getResponse.getImportantNumbers())
+                    .containsExactlyInAnyOrderElementsOf(DEFAULT_ENTITY.getImportantNumbers());
+            soft.assertThat(getResponse.getAddition().getAdditionalInfo())
+                    .isEqualTo(DEFAULT_ENTITY.getAddition().getAdditionalInfo());
+            soft.assertThat(getResponse.getAddition().getAdditionalNumber())
+                    .isEqualTo(DEFAULT_ENTITY.getAddition().getAdditionalNumber());
+        });
     }
 
     @Test
@@ -84,10 +82,12 @@ public class EntityTest extends BaseTest {
         EntityListResponse response = entityController.getAllEntities(null, null, null, null)
                 .then().statusCode(200)
                 .extract().as(EntityListResponse.class);
-
         List<EntityResponse> entities = response.getEntity();
-        assertThat(entities).isNotNull().isNotEmpty();
-        assertThat(entities).anyMatch(e -> e.getId().toString().equals(id));
+
+        assertSoftly(soft -> {
+            soft.assertThat(entities).isNotNull().isNotEmpty();
+            soft.assertThat(entities).anyMatch(e -> e.getId().toString().equals(id));
+        });
     }
 
     @Test
@@ -110,14 +110,16 @@ public class EntityTest extends BaseTest {
                 .then().statusCode(200)
                 .extract().as(EntityResponse.class);
 
-        assertThat(actual.getTitle()).isEqualTo(updatedData.getTitle());
-        assertThat(actual.getVerified()).isEqualTo(updatedData.isVerified());
-        assertThat(actual.getImportantNumbers())
+        assertSoftly(soft -> {
+            soft.assertThat(actual.getTitle()).isEqualTo(updatedData.getTitle());
+            soft.assertThat(actual.getVerified()).isEqualTo(updatedData.isVerified());
+            soft.assertThat(actual.getImportantNumbers())
                 .containsExactlyInAnyOrderElementsOf(updatedData.getImportantNumbers());
-        assertThat(actual.getAddition().getAdditionalInfo())
+            soft.assertThat(actual.getAddition().getAdditionalInfo())
                 .isEqualTo(updatedData.getAddition().getAdditionalInfo());
-        assertThat(actual.getAddition().getAdditionalNumber())
+            soft.assertThat(actual.getAddition().getAdditionalNumber())
                 .isEqualTo(updatedData.getAddition().getAdditionalNumber());
+        });
     }
 
     @Test
